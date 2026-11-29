@@ -31,6 +31,29 @@ import { MARKET_GROUPS, ALL_ODD_COLUMNS, RULE_FIELDS } from './constants/marketC
 import { calculateBetSlipSummary } from './utils/systemMath';
 
 /**
+ * Seçilen bir maç üzerinden tek tıkla ±0.03 toleranslı otomatik analiz yapılacak 8 strateji şablonu
+ */
+const MATCH_PATTERN_TEMPLATES = [
+  { id: 1, name: 'Filtre 1: İY X & MS 1', shortName: 'F1: İY X, MS 1', keys: ['iyX', 'ms1'], labels: ['İY X', 'MS 1'] },
+  { id: 2, name: 'Filtre 2: İY X & MS 2', shortName: 'F2: İY X, MS 2', keys: ['iyX', 'ms2'], labels: ['İY X', 'MS 2'] },
+  { id: 3, name: 'Filtre 3: İY 1 & MS 2', shortName: 'F3: İY 1, MS 2', keys: ['iy1', 'ms2'], labels: ['İY 1', 'MS 2'] },
+  { id: 4, name: 'Filtre 4: İY 2 & MS 1', shortName: 'F4: İY 2, MS 1', keys: ['iy2', 'ms1'], labels: ['İY 2', 'MS 1'] },
+  { id: 5, name: 'Filtre 5: ÇŞ 1-X & KG Var', shortName: 'F5: ÇŞ 10, KG Var', keys: ['cs1X', 'kgVar'], labels: ['ÇŞ 1-X', 'KG Var'] },
+  { id: 6, name: 'Filtre 6: ÇŞ 1-X & 2.5 Üst', shortName: 'F6: ÇŞ 10, 2.5 Üst', keys: ['cs1X', 'ust25'], labels: ['ÇŞ 1-X', '2.5 Üst'] },
+  { id: 7, name: 'Filtre 7: ÇŞ X-2 & KG Var', shortName: 'F7: ÇŞ 20, KG Var', keys: ['csX2', 'kgVar'], labels: ['ÇŞ X-2', 'KG Var'] },
+  { id: 8, name: 'Filtre 8: ÇŞ X-2 & 2.5 Üst', shortName: 'F8: ÇŞ 20, 2.5 Üst', keys: ['csX2', 'ust25'], labels: ['ÇŞ X-2', '2.5 Üst'] }
+];
+
+function computeOddRangeString(rawOdd, tol = 0.03) {
+  if (!rawOdd || rawOdd === '-') return null;
+  const val = parseFloat(String(rawOdd).replace(',', '.'));
+  if (Number.isNaN(val)) return null;
+  const min = Math.max(1.0, val - tol).toFixed(2);
+  const max = (val + tol).toFixed(2);
+  return { val: val.toFixed(2), min, max, expr: `${min}-${max}` };
+}
+
+/**
  * Görünüm Modu Ön Ayarları (Ergonomik kullanım için tek tıkla sütun seti seçimi)
  */
 const VIEW_PRESETS = [
@@ -268,6 +291,11 @@ export default function App() {
 
   // Maç Detay Modalı (Tek ekranda 68 oranı ve geçmiş benzer maçları görmek için)
   const [detailMatch, setDetailMatch] = useState(null);
+
+  // Seçili Maç Otomatik 8'li Filtre (±0.03 Toleranslı) State'leri
+  const [patternMatch, setPatternMatch] = useState(null);
+  const [activePatternId, setActivePatternId] = useState(1);
+  const [patternTolerance, setPatternTolerance] = useState(0.03);
 
   // Gelişmiş Sanal Kupon (Bet Slip) State'leri
   const [isSlipOpen, setIsSlipOpen] = useState(true);
@@ -539,21 +567,109 @@ export default function App() {
     setSelectedDate('ALL');
     setStatusFilter('ALL');
     setActiveSavedFilterId(null);
+    setPatternMatch(null);
+    setActivePatternId(null);
   };
 
-  // Bir maçın oranlarını tek tıkla analiz filtresine aktar
-  const analyzeMatchOddsPattern = (match) => {
+  // Seçilen bir maç için 8 hazır şablondan birini (±0.03 toleransla) otomatik uygula
+  const applyTemplateForMatch = (match, templateId, tol = patternTolerance) => {
+    if (!match) return;
+    const tpl = MATCH_PATTERN_TEMPLATES.find((t) => t.id === templateId) || MATCH_PATTERN_TEMPLATES[0];
+    setPatternMatch(match);
+    setActivePatternId(tpl.id);
     setStatusFilter('ALL');
     setActiveSavedFilterId(null);
+    setRules([]);
+
     const nextFilters = {};
-    if (match.odds?.ms1 && match.odds.ms1 !== '-') {
-      nextFilters['odds.ms1'] = match.odds.ms1;
-    }
-    if (match.odds?.ust25 && match.odds.ust25 !== '-') {
-      nextFilters['odds.ust25'] = match.odds.ust25;
+    for (const key of tpl.keys) {
+      const rangeInfo = computeOddRangeString(match.odds?.[key], tol);
+      if (rangeInfo) {
+        nextFilters[`odds.${key}`] = rangeInfo.expr;
+      }
     }
     setColumnFilters(nextFilters);
   };
+
+  // Bir maçın oranlarını tek tıkla 8'li otomatik analiz paneline aktar
+  const analyzeMatchOddsPattern = (match, defaultTemplateId = 1) => {
+    applyTemplateForMatch(match, defaultTemplateId, patternTolerance);
+  };
+
+  // Seçili maç için 8 filtrenin tamamını arka planda aynı anda hesaplayan özet tablo
+  const patternMatchAllSummaries = useMemo(() => {
+    if (!patternMatch) return [];
+    const finishedMatches = matches.filter((m) => m.status === 'FINISHED' && m.outcome);
+
+    return MATCH_PATTERN_TEMPLATES.map((tpl) => {
+      const ranges = tpl.keys.map((k) => ({
+        key: k,
+        info: computeOddRangeString(patternMatch.odds?.[k], patternTolerance)
+      }));
+      const isValid = ranges.every((r) => r.info !== null);
+
+      if (!isValid) {
+        return { ...tpl, isValid: false, ranges, total: 0 };
+      }
+
+      const matched = finishedMatches.filter((m) =>
+        ranges.every((r) => matchesExcelColumnFilter(m.odds?.[r.key], r.info.expr, true))
+      );
+
+      const total = matched.length;
+      if (total === 0) {
+        return {
+          ...tpl,
+          isValid: true,
+          ranges,
+          total: 0,
+          ms1Pct: 0,
+          msXPct: 0,
+          ms2Pct: 0,
+          over25Pct: 0,
+          kgVarPct: 0,
+          topIyms: '-',
+          topScore: '-'
+        };
+      }
+
+      let ms1 = 0;
+      let msX = 0;
+      let ms2 = 0;
+      let over25 = 0;
+      let kgVar = 0;
+      const iymsMap = {};
+      const scoreMap = {};
+
+      for (const m of matched) {
+        const o = m.outcome;
+        if (o.msResult === '1') ms1++;
+        else if (o.msResult === 'X') msX++;
+        else if (o.msResult === '2') ms2++;
+        if (o.over25) over25++;
+        if (o.kgVar) kgVar++;
+        if (o.iymsResult) iymsMap[o.iymsResult] = (iymsMap[o.iymsResult] || 0) + 1;
+        if (m.ftScore && m.ftScore !== '-') scoreMap[m.ftScore] = (scoreMap[m.ftScore] || 0) + 1;
+      }
+
+      const topIymsEntry = Object.entries(iymsMap).sort((a, b) => b[1] - a[1])[0];
+      const topScoreEntry = Object.entries(scoreMap).sort((a, b) => b[1] - a[1])[0];
+
+      return {
+        ...tpl,
+        isValid: true,
+        ranges,
+        total,
+        ms1Pct: Math.round((ms1 / total) * 100),
+        msXPct: Math.round((msX / total) * 100),
+        ms2Pct: Math.round((ms2 / total) * 100),
+        over25Pct: Math.round((over25 / total) * 100),
+        kgVarPct: Math.round((kgVar / total) * 100),
+        topIyms: topIymsEntry ? `${topIymsEntry[0]} (%${Math.round((topIymsEntry[1] / total) * 100)})` : '-',
+        topScore: topScoreEntry ? `${topScoreEntry[0]} (${topScoreEntry[1]})` : '-'
+      };
+    });
+  }, [patternMatch, matches, patternTolerance]);
 
   // Kural Motoru işlemleri
   const addRule = () => {
@@ -1181,6 +1297,109 @@ export default function App() {
             </div>
           </div>
 
+          {/* 4. SEÇİLEN MAÇ İÇİN OTOMATİK 8'Lİ FİLTRE (±0.03 TOLERANSLI) PANELİ */}
+          {patternMatch && (
+            <div className="bg-slate-900 border-2 border-emerald-500/40 rounded-xl p-3 space-y-2.5 shadow-lg">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-emerald-400" />
+                  <span className="text-xs font-extrabold text-white">
+                    SEÇİLİ MAÇ OTOMATİK FİLTRE ANALİZİ:
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">
+                    {patternMatch.homeTeam} vs {patternMatch.awayTeam} ({patternMatch.date} {patternMatch.time})
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] text-slate-400 font-semibold">Tolerans:</span>
+                  {[0, 0.02, 0.03, 0.05].map((tol) => (
+                    <button
+                      key={tol}
+                      onClick={() => {
+                        setPatternTolerance(tol);
+                        applyTemplateForMatch(patternMatch, activePatternId || 1, tol);
+                      }}
+                      className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold border transition cursor-pointer ${
+                        patternTolerance === tol
+                          ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                          : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
+                      }`}
+                    >
+                      {tol === 0 ? 'Birebir (0.00)' : `±${tol.toFixed(2)}`}
+                    </button>
+                  ))}
+
+                  <button
+                    onClick={clearAllFilters}
+                    className="ml-1 px-2.5 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[11px] font-bold cursor-pointer"
+                  >
+                    Kapat ✕
+                  </button>
+                </div>
+              </div>
+
+              {/* 8 Otomatik Filtre Kartı (Tek Tıkla Geçiş + Anlık Geçmiş İstatistik Özeti) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                {patternMatchAllSummaries.map((item) => {
+                  const isSelected = activePatternId === item.id;
+                  return (
+                    <div
+                      key={item.id}
+                      onClick={() => item.isValid && applyTemplateForMatch(patternMatch, item.id, patternTolerance)}
+                      className={`p-2.5 rounded-xl border transition cursor-pointer ${
+                        !item.isValid
+                          ? 'bg-slate-950/40 border-slate-800/50 opacity-50 cursor-not-allowed'
+                          : isSelected
+                          ? 'bg-emerald-950/70 border-2 border-emerald-400 shadow-md'
+                          : 'bg-slate-950/90 border-slate-800 hover:border-emerald-500/50'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className={`text-xs font-extrabold ${isSelected ? 'text-emerald-300' : 'text-white'}`}>
+                          {item.name}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] font-mono font-bold text-amber-300">
+                          {item.total} Geçmiş Maç
+                        </span>
+                      </div>
+
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-slate-300">
+                        {item.ranges.map((r, idx) => (
+                          <span key={r.key} className="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">
+                            <strong className="text-emerald-400">{item.labels[idx]}:</strong>{' '}
+                            {r.info ? `${r.info.val} (${r.info.expr})` : '-'}
+                          </span>
+                        ))}
+                      </div>
+
+                      {item.total > 0 ? (
+                        <div className="mt-1.5 pt-1.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-1 text-[10px]">
+                          <span className="text-slate-300">
+                            <strong className="text-emerald-400">1:</strong>%{item.ms1Pct}{' '}
+                            <strong className="text-amber-300">X:</strong>%{item.msXPct}{' '}
+                            <strong className="text-sky-400">2:</strong>%{item.ms2Pct}
+                          </span>
+                          <span className="text-slate-300">
+                            <strong className="text-amber-400">Üst:</strong>%{item.over25Pct}{' '}
+                            <strong className="text-purple-400">KG:</strong>%{item.kgVarPct}
+                          </span>
+                          <span className="text-rose-300 font-semibold">
+                            İY/MS: {item.topIyms}
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="mt-1.5 pt-1.5 border-t border-slate-800/80 text-[10px] text-slate-500">
+                          Bu aralıkta geçmiş maç bulunamadı
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* 4. GEÇMİŞ MAÇ SONUÇ ANALİZİ & AKTİF FİLTRE ÖZETİ */}
           <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/30 border border-slate-800 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -1465,10 +1684,14 @@ export default function App() {
                             <div className="flex items-center justify-center gap-1">
                               <button
                                 onClick={() => analyzeMatchOddsPattern(match)}
-                                title="Bu maçın MS1 ve 2.5 Üst oranlarıyla açılmış geçmiş maçları filtrele"
-                                className="px-1.5 py-1 rounded bg-slate-800 hover:bg-emerald-600 text-slate-300 hover:text-white text-[10px] font-bold transition cursor-pointer"
+                                title="Bu maç için 8 hazır filtreyi (±0.03 toleranslı İY/MS, ÇŞ/KG, ÇŞ/Üst) otomatik analiz et"
+                                className={`px-1.5 py-1 rounded text-[10px] font-bold transition cursor-pointer ${
+                                  patternMatch?.id === match.id
+                                    ? 'bg-emerald-500 text-slate-950 shadow'
+                                    : 'bg-slate-800 hover:bg-emerald-600 text-slate-300 hover:text-white'
+                                }`}
                               >
-                                Eşleş
+                                8 Filtre
                               </button>
                               <button
                                 onClick={() => setDetailMatch(match)}
