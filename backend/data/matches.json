@@ -2557,6 +2557,42 @@
     "oddsLockedAt": null
   },
   {
+    "id": "iddaa-3339175",
+    "code": "3339175",
+    "betradarId": 74289552,
+    "date": "30.11.2026",
+    "isoDate": "2026-11-30",
+    "time": "19:30",
+    "timestamp": 1796056200,
+    "league": "Katar 2nd Division League",
+    "homeTeam": "Etihad AL Gharafa",
+    "awayTeam": "AL Waab",
+    "status": "UPCOMING",
+    "mbs": 3,
+    "htScore": "-",
+    "ftScore": "-",
+    "outcome": null,
+    "odds": {
+      "ms1": "11.20",
+      "msX": "6.08",
+      "ms2": "1.05",
+      "cs1X": "3.35",
+      "cs12": "1.00",
+      "csX2": "1.00"
+    },
+    "source": "iddaa-sportsbookv2",
+    "hasFullScoreMarkets": true,
+    "openingOdds": {
+      "ms1": "11.20",
+      "msX": "6.08",
+      "ms2": "1.05",
+      "cs1X": "3.35",
+      "cs12": "1.00",
+      "csX2": "1.00"
+    },
+    "oddsLockedAt": null
+  },
+  {
     "id": "iddaa-3343236",
     "code": "3343236",
     "betradarId": 75953956,
@@ -40305,20 +40341,20 @@
     "status": "FINISHED",
     "mbs": 3,
     "htScore": "0-0",
-    "ftScore": "2-0",
+    "ftScore": "1-0",
     "outcome": {
       "htHome": 0,
       "htAway": 0,
-      "ftHome": 2,
+      "ftHome": 1,
       "ftAway": 0,
       "iyResult": "X",
       "msResult": "1",
       "iymsResult": "X/1",
-      "over15": true,
+      "over15": false,
       "over25": false,
       "over35": false,
       "kgVar": false,
-      "totalGoals": 2
+      "totalGoals": 1
     },
     "odds": {
       "alt25": "1.63",
