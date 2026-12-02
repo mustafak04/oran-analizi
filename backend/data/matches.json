@@ -13454,7 +13454,7 @@
     "oddsLockedAt": null
   },
   {
-    "id": "iddaa-3416065",
+    "id": "fin-3416065",
     "code": "3416065",
     "betradarId": 76990446,
     "date": "02.12.2026",
@@ -13464,11 +13464,24 @@
     "league": "Kolombiya DIMAYOR Grup B",
     "homeTeam": "America De Cali",
     "awayTeam": "Millonarios",
-    "status": "LIVE",
+    "status": "FINISHED",
     "mbs": 3,
-    "htScore": "-",
-    "ftScore": "-",
-    "outcome": null,
+    "htScore": "0-0",
+    "ftScore": "0-1",
+    "outcome": {
+      "htHome": 0,
+      "htAway": 0,
+      "ftHome": 0,
+      "ftAway": 1,
+      "iyResult": "X",
+      "msResult": "2",
+      "iymsResult": "X/2",
+      "over15": false,
+      "over25": false,
+      "over35": false,
+      "kgVar": false,
+      "totalGoals": 1
+    },
     "odds": {
       "alt25": "1.43",
       "ust25": "1.98",
@@ -13484,7 +13497,7 @@
       "cs12": "1.20",
       "csX2": "1.40"
     },
-    "source": "iddaa-sportsbookv2",
+    "source": "iddaa-real-verified",
     "hasFullScoreMarkets": true,
     "openingOdds": {
       "alt25": "1.40",
