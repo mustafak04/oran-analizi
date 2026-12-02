@@ -12965,28 +12965,6 @@
     "oddsLockedAt": null
   },
   {
-    "id": "iddaa-3437026",
-    "code": "3437026",
-    "betradarId": 0,
-    "date": "01.12.2026",
-    "isoDate": "2026-12-01",
-    "time": "23:00",
-    "timestamp": 1796155200,
-    "league": "İngiltere Premier Lig Haftalık Bahisler",
-    "homeTeam": "Premier Lig",
-    "awayTeam": "13. Hafta (10 Maç)",
-    "status": "LIVE",
-    "mbs": 1,
-    "htScore": "-",
-    "ftScore": "-",
-    "outcome": null,
-    "odds": {},
-    "source": "iddaa-sportsbookv2",
-    "hasFullScoreMarkets": true,
-    "openingOdds": {},
-    "oddsLockedAt": null
-  },
-  {
     "id": "fin-3416065",
     "code": "3416065",
     "betradarId": 76990446,
