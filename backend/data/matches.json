@@ -69395,7 +69395,7 @@
     "oddsLockedAt": null
   },
   {
-    "id": "iddaa-3409680",
+    "id": "fin-3409680",
     "code": "3409680",
     "betradarId": 76914534,
     "date": "12.12.2026",
@@ -69405,11 +69405,24 @@
     "league": "Meksika Liga MX, Women, Apertura",
     "homeTeam": "Pumas Unam (K)",
     "awayTeam": "CF America (K)",
-    "status": "LIVE",
+    "status": "FINISHED",
     "mbs": 3,
-    "htScore": "-",
-    "ftScore": "-",
-    "outcome": null,
+    "htScore": "1-1",
+    "ftScore": "2-2",
+    "outcome": {
+      "htHome": 1,
+      "htAway": 1,
+      "ftHome": 2,
+      "ftAway": 2,
+      "iyResult": "X",
+      "msResult": "X",
+      "iymsResult": "X/X",
+      "over15": true,
+      "over25": true,
+      "over35": true,
+      "kgVar": true,
+      "totalGoals": 4
+    },
     "odds": {
       "iy1": "5.20",
       "iyX": "2.62",
@@ -69425,7 +69438,7 @@
       "alt35": "1.69",
       "ust35": "1.60"
     },
-    "source": "iddaa-sportsbookv2",
+    "source": "iddaa-real-verified",
     "hasFullScoreMarkets": true,
     "openingOdds": {
       "iy1": "5.17",
