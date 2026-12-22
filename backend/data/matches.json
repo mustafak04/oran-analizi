@@ -316,10 +316,10 @@
       "ms1": "2.07",
       "msX": "3.13",
       "ms2": "2.42",
-      "alt25": "1.89",
-      "ust25": "1.45",
-      "kgVar": "1.37",
-      "kgYok": "2.05"
+      "alt25": "1.93",
+      "ust25": "1.43",
+      "kgVar": "1.36",
+      "kgYok": "2.09"
     },
     "source": "iddaa-sportsbookv2",
     "hasFullScoreMarkets": true,
@@ -936,7 +936,9 @@
       "iyX": "1.72",
       "iy2": "2.51",
       "kgVar": "1.94",
-      "kgYok": "1.43"
+      "kgYok": "1.43",
+      "alt15": "2.15",
+      "ust15": "1.33"
     },
     "source": "iddaa-sportsbookv2",
     "hasFullScoreMarkets": true,
@@ -4277,12 +4279,12 @@
     "odds": {
       "cs1X": "1.00",
       "cs12": "1.16",
-      "csX2": "1.66",
-      "ms1": "1.57",
-      "msX": "2.85",
-      "ms2": "4.39",
-      "kgVar": "2.09",
-      "kgYok": "1.36",
+      "csX2": "1.62",
+      "ms1": "1.62",
+      "msX": "2.82",
+      "ms2": "4.12",
+      "kgVar": "2.05",
+      "kgYok": "1.37",
       "alt15": "2.15",
       "ust15": "1.33"
     },
