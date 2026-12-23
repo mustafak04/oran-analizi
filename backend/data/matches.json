@@ -17,18 +17,18 @@
     "outcome": null,
     "odds": {
       "ms1": "1.00",
-      "msX": "10.75",
+      "msX": "10.20",
       "ms2": "17.60",
       "cs1X": "1.00",
       "cs12": "1.00",
-      "csX2": "5.38",
+      "csX2": "5.19",
       "alt35": "1.87",
       "ust35": "1.47",
       "kgVar": "2.41",
       "kgYok": "1.25",
-      "iy1": "1.10",
-      "iyX": "3.77",
-      "iy2": "22.90"
+      "iy1": "1.12",
+      "iyX": "3.71",
+      "iy2": "20.75"
     },
     "source": "iddaa-sportsbookv2",
     "hasFullScoreMarkets": true,
