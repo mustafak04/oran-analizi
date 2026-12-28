@@ -228,11 +228,11 @@
     "ftScore": "-",
     "outcome": null,
     "odds": {
-      "iy1": "2.95",
-      "iyX": "2.16",
-      "iy2": "2.43",
-      "kgVar": "1.30",
-      "kgYok": "2.24",
+      "iy1": "2.98",
+      "iyX": "2.11",
+      "iy2": "2.46",
+      "kgVar": "1.33",
+      "kgYok": "2.16",
       "alt35": "1.39",
       "ust35": "2.02",
       "ms1": "2.53",
@@ -240,7 +240,9 @@
       "ms2": "1.98",
       "cs1X": "1.38",
       "cs12": "1.13",
-      "csX2": "1.21"
+      "csX2": "1.21",
+      "alt25": "2.02",
+      "ust25": "1.39"
     },
     "source": "iddaa-sportsbookv2",
     "hasFullScoreMarkets": true,
