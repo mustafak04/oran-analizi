@@ -1156,16 +1156,16 @@
     "ftScore": "-",
     "outcome": null,
     "odds": {
-      "alt25": "1.47",
-      "ust25": "1.87",
+      "alt25": "1.50",
+      "ust25": "1.83",
       "ms1": "1.43",
       "msX": "3.28",
       "ms2": "4.67",
       "cs1X": "1.00",
       "cs12": "1.10",
       "csX2": "1.83",
-      "kgVar": "1.87",
-      "kgYok": "1.47"
+      "kgVar": "1.84",
+      "kgYok": "1.49"
     },
     "source": "iddaa-sportsbookv2",
     "hasFullScoreMarkets": true,
